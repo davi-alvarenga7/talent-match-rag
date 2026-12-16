@@ -1,0 +1,30 @@
+# TalentMatch AI — Dependências
+
+# Ambiente e variáveis de ambiente
+python-dotenv>=1.0.1
+
+# Orquestração e agentes
+langchain>=0.3.12
+langchain-core>=0.3.33
+langchain-community>=0.3.16
+langchain-openai>=0.2.5
+langgraph>=0.2.47
+
+# Validação de dados
+pydantic>=2.9.2
+
+# Ingestão e busca vetorial
+pypdf>=4.2.0
+faiss-cpu>=1.16.1
+langchain-huggingface>=1.2.3
+sentence-transformers>=3.0.1
+
+# Geração de dados fictícios (PDFs de currículos)
+fpdf2>=2.8.3
+
+# Interface web
+streamlit>=1.39.0
+
+# Testes
+pytest>=8.3.3
+pytest-mock>=3.14.0

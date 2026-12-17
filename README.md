@@ -1,6 +1,6 @@
 # 🎯 TalentMatch AI — Assistente Inteligente de Banco de Currículos
 
-> **Spec-Driven Development (`SPEC-001`)** — Assistente de triagem de currículos (RH) e alocação de talentos (Comercial) construído com **LangChain**, **LangGraph**, **OpenRouter** e **Streamlit**.
+— Assistente de triagem de currículos (RH) e alocação de talentos (Comercial) construído com **LangChain**, **LangGraph**, **OpenRouter** e **Streamlit**.
 
 O TalentMatch AI resolve o gargalo de buscar perfis específicos em dezenas de currículos em PDF usando buscas manuais ou palavras-chave rígidas. O usuário faz perguntas em linguagem natural (ex.: *"Desenvolvedor Python com APIs REST, PostgreSQL e inglês avançado"*) e o agente:
 
@@ -16,9 +16,9 @@ O TalentMatch AI resolve o gargalo de buscar perfis específicos em dezenas de c
 
 O projeto segue o padrão RAG com orquestração de agentes em grafo (LangGraph). O fluxo é linear e determinado:
 
-```
-extrair_criterios → recuperar_documentos → avaliar_candidatos → formatar_saida → END
-```
+![Grafo do Orquestrador (Graphviz)](./docs/grafo_orquestrador_dot.png)
+
+*Fluxo: extrair_criterios → recuperar_documentos → avaliar_candidatos → formatar_saida → END*
 
 ### Camadas do sistema
 

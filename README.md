@@ -4,6 +4,10 @@
 
 O TalentMatch AI resolve o gargalo de buscar perfis específicos em dezenas de currículos em PDF usando buscas manuais ou palavras-chave rígidas. O usuário faz perguntas em linguagem natural (ex.: *"Desenvolvedor Python com APIs REST, PostgreSQL e inglês avançado"*) e o agente:
 
+> **Acesso online:** O projeto pode ser acessado através do link: https://talentmatchai-br.streamlit.app/
+>
+> **⚠️ Dados fictícios:** As informações utilizadas nos currículos são totalmente fictícias, criadas exclusivamente para uso em testes e demonstração.
+
 1. Extrai critérios estruturados da pergunta.
 2. Recupera trechos relevantes de currículos indexados via **RAG** (FAISS).
 3. Avalia a aderência de cada candidato com base estrita nas evidências do documento.

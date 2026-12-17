@@ -28,9 +28,7 @@ from schemas import (
     SearchCriteria,
 )
 
-# ---------------------------------------------------------------------------
 # Prompts
-# ---------------------------------------------------------------------------
 
 PROMPT_EXTRAIR_CRITERIOS = """Você é um extrator de critérios de busca para currículos.
 Dada a pergunta do usuário em português, extraia os critérios estruturados abaixo.
@@ -100,9 +98,7 @@ Instruções:
 """
 
 
-# ---------------------------------------------------------------------------
 # Utilitários
-# ---------------------------------------------------------------------------
 
 def _llm() -> object:
     return build_llm()
@@ -118,9 +114,7 @@ def _extrair_texto_json(resposta: str) -> str:
     return resposta.strip()
 
 
-# ---------------------------------------------------------------------------
 # Nós
-# ---------------------------------------------------------------------------
 
 def extrair_criterios(state: dict) -> dict:
     """Extrai critérios estruturados da pergunta do usuário."""
@@ -137,7 +131,7 @@ def extrair_criterios(state: dict) -> dict:
     try:
         criterios = SearchCriteria.model_validate_json(texto)
     except Exception:
-        # Fallback: tenta parsear como dict simples
+        # Fallback
         dados = json.loads(texto)
         criterios = SearchCriteria(**dados)
 
@@ -155,7 +149,7 @@ def recuperar_documentos(state: dict) -> dict:
     settings = get_settings()
     criterios: SearchCriteria = state["criterios"]
 
-    # Caminhos relativos à raiz do projeto (talent-match-rag/)
+    # Caminhos relativos à raiz do projeto
     raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     diretorio_pdfs = os.path.join(raiz, "data", "curriculos")
     diretorio_indice = os.path.join(raiz, "vectorstore")
@@ -200,7 +194,7 @@ def avaliar_candidatos(state: dict) -> dict:
     documentos: List[Document] = state["documentos_recuperados"]
 
     # Agrupa documentos por arquivo (currículo)
-    conteudo_por_arquivo: dict[str, str] = {}
+    conteudo_por_arquivo: dict[str, str] = {}  # Agrupa documentos por arquivo (currículo)
     for doc in documentos:
         arquivo = doc.metadata.get("arquivo", "desconhecido.pdf")
         conteudo_por_arquivo.setdefault(arquivo, "")
@@ -237,7 +231,7 @@ def avaliar_candidatos(state: dict) -> dict:
                 perguntas_entrevista=dados.get("perguntas_entrevista", []),
             )
         except Exception:
-            # Avaliação de fallback em caso de falha de parse
+            # Fallback
             avaliacao = CandidateEvaluation(
                 nome=nome,
                 arquivo=arquivo,
@@ -313,9 +307,7 @@ def formatar_saida(state: dict) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
 # Roteamento condicional
-# ---------------------------------------------------------------------------
 
 def rotear_por_aderencia(state: dict) -> str:
     """Decide o próximo nó com base na presença de candidatos compatíveis.

@@ -12,15 +12,28 @@ O TalentMatch AI resolve o gargalo de buscar perfis específicos em dezenas de c
 
 ---
 
-## 🚀 Demonstração (Streamlit Community Cloud)
+## 🏗️ Arquitetura e Fluxo
 
-O projeto está preparado para deploy 100% gratuito no [Streamlit Community Cloud](https://streamlit.io/cloud):
+O projeto segue o padrão RAG com orquestração de agentes em grafo (LangGraph). O fluxo é linear e determinado:
 
-1. Faça fork deste repositório.
-2. Conecte o repositório ao Streamlit Community Cloud.
-3. Aponte para `app.py`.
-4. Cadastre a variável `OPENROUTER_API_KEY` na aba **Secrets** do app.
-5. Pronto — sua URL pública ficará disponível em `https://seu-projeto.streamlit.app`.
+```
+extrair_criterios → recuperar_documentos → avaliar_candidatos → formatar_saida → END
+```
+
+### Camadas do sistema
+
+| Camada | Tecnologia | Responsabilidade |
+|--------|-----------|------------------|
+| Interface | Streamlit | UI interativa com modos RH e Comercial |
+| Orquestração | LangGraph | Grafo de estados que coordena os nós do pipeline |
+| Agentes/LLM | LangChain + OpenRouter | Extração, avaliação e formatação de respostas |
+| Validação | Pydantic v2 | Contratos tipados para critérios e avaliações |
+| Busca vetorial | FAISS + sentence-transformers | Indexação e similaridade semântica de currículos |
+| Ingestão | PyPDF | Leitura e extração de texto de PDFs |
+
+### Estado compartilhado (`GraphState`)
+
+Um único objeto `TypedDict` trafega entre todos os nós, contendo: pergunta, perfil, critérios extraídos, documentos recuperados, candidatos encontrados, avaliações, resultado, erro e passo atual do grafo.
 
 ---
 
@@ -36,6 +49,7 @@ O projeto está preparado para deploy 100% gratuito no [Streamlit Community Clou
 | Interface Web | Streamlit | UI interativa com modos RH e Comercial |
 
 ### Modelos utilizados
+
 - **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2` (local, gratuito, sem custo de API).
 - **LLM:** Qualquer modelo via [OpenRouter](https://openrouter.ai) (configurável via `OPENROUTER_MODEL`). Suporta modelos gratuitos e de baixo custo.
 
@@ -124,14 +138,21 @@ talent-match-rag/
 ├── .env.example                 # Template de variáveis de ambiente
 ├── .gitignore
 ├── requirements.txt
-├── README.md                    # Este arquivo (apresentação pública)
-├── DOCUMENTACAO.md              # Especificação técnica completa e guia de implementação
+├── README.md                    # Este arquivo (apresentação pública e técnica)
 ├── app.py                       # Interface Streamlit (UI + modos RH/Comercial)
 ├── data/
 │   └── curriculos/              # 12 PDFs fictícios variados
 ├── vectorstore/                 # Índice FAISS pré-gerado para boot rápido
 ├── scripts/
 │   └── generate_resumes.py      # Script para gerar os 12 currículos fictícios em PDF
+├── tests/
+│   ├── conftest.py
+│   ├── test_config.py
+│   ├── test_schemas.py
+│   ├── test_ingest.py
+│   ├── test_nodes.py
+│   ├── test_graph.py
+│   └── test_e2e.py
 └── src/
     ├── __init__.py
     ├── config.py                # Carregamento de env/secrets e factory do ChatOpenAI (OpenRouter)
@@ -141,6 +162,65 @@ talent-match-rag/
     ├── nodes.py                 # Nós e função de roteamento condicional
     └── graph.py                 # Compilação do StateGraph e exportação de diagrama
 ```
+
+---
+
+## 📋 Regras de Negócio
+
+### Fluxo do Agente (LangGraph)
+
+1. **extrair_criterios** — Estrutura a pergunta em linguagem natural em um objeto `SearchCriteria` (Pydantic).
+2. **recuperar_documentos** — Executa busca vetorial semântica no índice FAISS a partir dos critérios extraídos.
+3. **avaliar_candidatos** — Para cada currículo recuperado, a LLM avalia a aderência com base estrita nas evidências do documento, gerando um `CandidateEvaluation`.
+4. **formatar_saida** — Monta o `EvaluationBatch` final, separando candidatos em **compatíveis** (score >= threshold) e **alternativas** (abaixo do threshold), e formata o resumo conforme o perfil (RH ou Comercial).
+
+### Limite de Aderência
+
+O limite padrão é `ADHERENCE_THRESHOLD=0.6` (configurável via `.env`). Candidatos com score >= 0.6 são considerados compatíveis; abaixo disso, são tratadas como alternativas.
+
+### Perfis de Resposta
+
+| Perfil | Foco | Conteúdo destacado |
+| :--- | :--- | :--- |
+| **RH** | Triagem e entrevista | Ranqueamento, pontos fortes, perguntas sugeridas para entrevista, lacunas. |
+| **Comercial** | Apresentação a clientes | Mini-bios executivas, valor agregado, principais tecnologias/experiência. |
+
+### Desvio Condicional
+
+- Se houver candidatos compatíveis → apresenta ranqueamento + resposta formatada.
+- Se não houver aderência suficiente → indica alternativas mais próximas + o que falta em cada perfil.
+- Se não houver nenhum candidato → informa que nenhum perfil foi encontrado e sugere ajustes na busca.
+
+---
+
+## ⚠️ Tratamento de Falhas
+
+| Cenário | Comportamento |
+| :--- | :--- |
+| Chave da OpenRouter não configurada | Erro exibido na UI com dicas de como configurar (`.env` ou Secrets). |
+| Nenhum PDF em `data/curriculos/` e índice não existente | Erro informativo indicando para rodar `scripts/generate_resumes.py`. |
+| Falha ao parsear JSON da LLM | Avaliação de fallback com score 0.0 e mensagem "Não foi possível avaliar automaticamente." |
+| Limite de cota do modelo gratuito | Usuário pode informar sua própria chave/modelo na barra lateral. |
+| Primeira execução (índice não existe) | O índice FAISS é construído automaticamente a partir dos PDFs e salvo em `vectorstore/`. |
+
+---
+
+## ☁️ Estratégia de Deploy (Streamlit Community Cloud)
+
+O projeto está preparado para deploy 100% gratuito no [Streamlit Community Cloud](https://streamlit.io/cloud):
+
+1. Faça fork deste repositório.
+2. Conecte o repositório ao Streamlit Community Cloud.
+3. Aponte para `app.py`.
+4. Na aba **Secrets**, adicione `OPENROUTER_API_KEY`.
+5. Deploy. A aplicação ficará disponível em uma URL pública `*.streamlit.app`.
+
+### Características do deploy
+
+- **Sem infraestrutura complexa:** dispensa Docker, servidor dedicado ou proxy/CORS.
+- **Banco vetorial local:** FAISS embutido, sem dependência de servidores vetoriais externos.
+- **Embeddings gratuitos:** `all-MiniLM-L6-v2` executa localmente, sem custo de API.
+- **Gerenciamento seguro de credenciais:** `.env` localmente; `st.secrets` na produção.
 
 ---
 

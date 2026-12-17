@@ -76,7 +76,7 @@ def gerar_diagrama(caminho_saida: Optional[str] = None) -> Optional[bytes]:
 
 
 if __name__ == "__main__":
-    # Teste rápido do grafo
+    # Teste rápido
     resultado = executar(
         "Desenvolvedor Python com APIs REST, PostgreSQL e inglês avançado",
         perfil="rh",

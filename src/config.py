@@ -13,7 +13,7 @@ from typing import Optional
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 
-# Carrega .env local se existir (ignorado se as variáveis já estiverem no ambiente)
+# Carrega .env local (se já houver variáveis no ambiente, ignora)
 load_dotenv()
 
 

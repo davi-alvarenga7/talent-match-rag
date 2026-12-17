@@ -29,13 +29,5 @@ build/
 # Streamlit
 .streamlit/
 
-# Banco vetorial gerado (pode ser versionado se desejar pré-gerado)
-vectorstore/*.faiss
-vectorstore/*.pkl
-vectorstore/index/
-
-# Dados gerados (opcional — versionar se quiser os PDFs fixos)
-data/curriculos/*.pdf
-
 # Logs
 *.log

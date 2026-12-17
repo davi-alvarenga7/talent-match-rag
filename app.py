@@ -53,43 +53,6 @@ with st.sidebar:
     )
 
     st.divider()
-
-    st.subheader("Chave da OpenRouter (opcional)")
-    api_key_input = st.text_input(
-        "Sua chave da OpenRouter",
-        type="password",
-        help="Deixe em branco para usar a chave configurada nos Secrets/.env.",
-    )
-    modelo_input = st.text_input(
-        "Modelo (opcional)",
-        value="",
-        placeholder="ex.: openrouter/auto",
-        help="Deixe em branco para usar o modelo padrão.",
-    )
-    temperatura = st.slider(
-        "Temperatura",
-        min_value=0.0,
-        max_value=1.0,
-        value=0.1,
-        step=0.1,
-        help="Quanto menor, mais determinístico.",
-    )
-
-    st.divider()
-
-    if st.button("🔄 Reindexar currículos (rebuild FAISS)", use_container_width=True):
-        # Força a reconstrução do índice removendo o vectorstore existente
-        import shutil
-
-        raiz = os.path.dirname(os.path.abspath(__file__))
-        vectorstore_dir = os.path.join(raiz, "vectorstore")
-        if os.path.exists(vectorstore_dir):
-            shutil.rmtree(vectorstore_dir)
-            st.success("Índice removido. Será recriado na próxima busca.")
-        else:
-            st.info("Nenhum índice encontrado para remover.")
-
-    st.divider()
     st.caption("TalentMatch AI • LangChain + LangGraph + OpenRouter + Streamlit")
 
 
@@ -124,14 +87,7 @@ with col_limpar:
 if btn_buscar and pergunta.strip():
     with st.spinner("Processando busca... (isso pode levar alguns instantes na primeira execução)"):
         try:
-            # Sobrescreve config via variáveis de ambiente se o usuário informou na sidebar
-            if api_key_input:
-                os.environ["OPENROUTER_API_KEY"] = api_key_input
-            if modelo_input:
-                os.environ["OPENROUTER_MODEL"] = modelo_input
-            os.environ["LLM_TEMPERATURE"] = str(temperatura)
-
-            # Limpa cache de config para pegar os novos valores
+            # Usa as configurações do .env / Secrets
             try:
                 from config import get_settings
                 get_settings.cache_clear()
